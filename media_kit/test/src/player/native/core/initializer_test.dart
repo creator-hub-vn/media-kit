@@ -75,7 +75,10 @@ void main() {
             if (prop.ref.name.cast<Utf8>().toDartString() == 'pause' &&
                 prop.ref.format == mpv_format.MPV_FORMAT_FLAG) {
               final value = prop.ref.data.cast<Bool>().value;
-              expectPauseTrue(value);
+              // [mayogu] InitializerIsolate đọc sự kiện song song nên nhận cả giá trị
+              // ban đầu (false) mà mpv gửi khi bắt đầu observe; đọc cùng luồng thì hai
+              // giá trị bị gộp. Chỉ tính khi pause chuyển sang true.
+              if (value) expectPauseTrue(value);
             }
           }
           if (event.ref.event_id == mpv_event_id.MPV_EVENT_SHUTDOWN) {
